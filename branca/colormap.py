@@ -70,8 +70,8 @@ def _parse_color(x: Union[tuple, list, str]) -> TypeRGBAFloats:
 
 
 def _base(x: float) -> float:
-    if x > 0:
-        base = pow(10, math.floor(math.log10(x)))
+    if x != 0:
+        base = pow(10, math.floor(math.log10(abs(x))))
         return round(x / base) * base
     else:
         return 0
