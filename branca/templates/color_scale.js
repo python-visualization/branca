@@ -23,7 +23,7 @@
         .scale({{this.get_name()}}.x)
         .orient("top")
         .tickSize(1)
-        .tickValues({{ this.tick_labels }});
+        .tickValues({{ this.tick_labels | list | tojson }});
 
     {{this.get_name()}}.svg = d3.select(".legend.leaflet-control").append("svg")
         .attr("id", 'legend')
