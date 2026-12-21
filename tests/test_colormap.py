@@ -151,3 +151,13 @@ def test_max_labels_step(max_labels, expected):
     except AssertionError:  # rendering outside parent Figure raises error
         pass
     assert colorbar.tick_labels == expected
+
+
+def test_log10_rounding_preserves_negative_thresholds():
+    linear = cm.LinearColormap(["blue", "white", "red"])
+    step = linear.to_step(
+        index=[-2790, -2100, 0, 2100, 2790],
+        round_method="log10",
+    )
+    assert step.index == [-3000, -2000, 0, 2000, 3000]
+    assert (step.vmin, step.vmax) == (-3000, 3000)
