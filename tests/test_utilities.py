@@ -2,6 +2,7 @@ import json
 import os
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 import branca.utilities as ut
@@ -136,6 +137,30 @@ def test_parse_size(value, result):
 def test_parse_size_exceptions(value):
     with pytest.raises((ValueError, TypeError)):
         ut._parse_size(value)
+
+
+def test_write_png_nan_keeps_valid_pixels():
+    data = [[0.0, 0.5, 1.0, np.nan]]
+    expected = np.array(
+        [[[0, 0, 0, 255], [127, 127, 127, 255], [255, 255, 255, 255], [0, 0, 0, 255]]],
+        dtype=np.uint8,
+    )
+    assert ut.write_png(data) == ut.write_png(expected)
+
+
+def test_write_png_masked_sample_does_not_scale_valid_pixels():
+    data = np.ma.array(
+        [[[1.0, 0.5, 0.5, 1.0], [20.0, 0.5, 0.5, 1.0]]],
+        mask=[[[False, False, False, False], [True, False, False, False]]],
+    )
+    expected = np.array([[[255, 255, 255, 255], [0, 255, 255, 255]]], dtype=np.uint8)
+    assert ut.write_png(data) == ut.write_png(expected)
+
+
+def test_write_png_all_nan_channel():
+    data = [[[np.nan, 1.0, 0.5, 1.0], [np.nan, 0.0, 1.0, 1.0]]]
+    expected = np.array([[[0, 255, 127, 255], [0, 0, 255, 255]]], dtype=np.uint8)
+    assert ut.write_png(data) == ut.write_png(expected)
 
 
 def test_write_png_mono():

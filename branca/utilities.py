@@ -320,8 +320,12 @@ def write_png(
 
     # Normalize to uint8 if it isn't already.
     if array.dtype != "uint8":
+        # ufunc reductions see the data underneath a mask.
+        array = np.ma.filled(array, 0)
         with np.errstate(divide="ignore", invalid="ignore"):
-            array = array * 255.0 / array.max(axis=(0, 1)).reshape((1, 1, 4))
+            # Ignore missing samples without warning on entirely missing channels.
+            maxima = np.fmax.reduce(array, axis=(0, 1), keepdims=True)
+            array = array * 255.0 / maxima
             array[~np.isfinite(array)] = 0
         array = array.astype("uint8")
 
