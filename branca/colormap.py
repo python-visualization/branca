@@ -9,6 +9,7 @@ Utility module for dealing with colormaps.
 import json
 import math
 import os
+import re
 from typing import Dict, List, Optional, Sequence, Tuple, Union
 
 from jinja2 import Template
@@ -77,6 +78,20 @@ def _base(x: float) -> float:
         return 0
 
 
+_BCP47_LOCALE_RE = re.compile(r"[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*")
+
+
+def _validate_tick_locale(tick_locale: Optional[str]) -> Optional[str]:
+    if tick_locale is None:
+        return None
+    if not isinstance(tick_locale, str) or not _BCP47_LOCALE_RE.fullmatch(tick_locale):
+        raise ValueError(
+            "tick_locale must be a BCP 47 language tag string or None, "
+            f"got {tick_locale!r}.",
+        )
+    return tick_locale
+
+
 class ColorMap(MacroElement):
     """A generic class for creating colormaps.
 
@@ -92,6 +107,10 @@ class ColorMap(MacroElement):
         The color for the text.
     max_labels : int, default 10
         Maximum number of legend tick labels
+    tick_locale : str, default None
+        Optional BCP 47 locale tag (e.g. ``"en-US"``, ``"fr-FR"``, ``"de-DE"``)
+        used with ``Intl.NumberFormat`` to format rendered legend tick numbers.
+        If None, D3's default tick formatting is used.
     """
 
     _template: Template = ENV.get_template("color_scale.js")
@@ -103,6 +122,7 @@ class ColorMap(MacroElement):
         caption: str = "",
         text_color: str = "black",
         max_labels: int = 10,
+        tick_locale: Optional[str] = None,
     ):
         super().__init__()
         self._name = "ColorMap"
@@ -114,9 +134,19 @@ class ColorMap(MacroElement):
         self.index: List[float] = [vmin, vmax]
         self.max_labels = max_labels
         self.tick_labels: Optional[Sequence[Union[float, str]]] = None
+        self.tick_locale = tick_locale
 
         self.width = 450
         self.height = 40
+
+    @property
+    def tick_locale(self) -> Optional[str]:
+        """Optional BCP 47 locale tag used to format legend tick numbers."""
+        return self._tick_locale
+
+    @tick_locale.setter
+    def tick_locale(self, value: Optional[str]) -> None:
+        self._tick_locale = _validate_tick_locale(value)
 
     def render(self, **kwargs):
         """Renders the HTML representation of the element."""
@@ -276,7 +306,11 @@ class LinearColormap(ColorMap):
     max_labels : int, default 10
         Maximum number of legend tick labels
     tick_labels: list of floats, default None
-        If given, used as the positions of ticks."""
+        If given, used as the positions of ticks.
+    tick_locale : str, default None
+        Optional BCP 47 locale tag (e.g. ``"en-US"``, ``"fr-FR"``, ``"de-DE"``)
+        used with ``Intl.NumberFormat`` to format rendered legend tick numbers.
+        If None, D3's default tick formatting is used."""
 
     def __init__(
         self,
@@ -288,6 +322,7 @@ class LinearColormap(ColorMap):
         text_color: str = "black",
         max_labels: int = 10,
         tick_labels: Optional[Sequence[float]] = None,
+        tick_locale: Optional[str] = None,
     ):
         super().__init__(
             vmin=vmin,
@@ -295,6 +330,7 @@ class LinearColormap(ColorMap):
             caption=caption,
             text_color=text_color,
             max_labels=max_labels,
+            tick_locale=tick_locale,
         )
         self.tick_labels: Optional[Sequence[float]] = tick_labels
 
@@ -464,6 +500,7 @@ class LinearColormap(ColorMap):
             text_color=text_color,
             max_labels=max_labels,
             tick_labels=self.tick_labels,
+            tick_locale=self.tick_locale,
         )
 
     def scale(
@@ -486,6 +523,7 @@ class LinearColormap(ColorMap):
             caption=self.caption,
             text_color=self.text_color,
             max_labels=max_labels,
+            tick_locale=self.tick_locale,
         )
 
 
@@ -523,6 +561,10 @@ class StepColormap(ColorMap):
         Maximum number of legend tick labels
     tick_labels: list of floats, default None
         If given, used as the positions of ticks.
+    tick_locale : str, default None
+        Optional BCP 47 locale tag (e.g. ``"en-US"``, ``"fr-FR"``, ``"de-DE"``)
+        used with ``Intl.NumberFormat`` to format rendered legend tick numbers.
+        If None, D3's default tick formatting is used.
     """
 
     def __init__(
@@ -535,6 +577,7 @@ class StepColormap(ColorMap):
         text_color: str = "black",
         max_labels: int = 10,
         tick_labels: Optional[Sequence[float]] = None,
+        tick_locale: Optional[str] = None,
     ):
         super().__init__(
             vmin=vmin,
@@ -542,6 +585,7 @@ class StepColormap(ColorMap):
             caption=caption,
             text_color=text_color,
             max_labels=max_labels,
+            tick_locale=tick_locale,
         )
         self.tick_labels = tick_labels
 
@@ -603,6 +647,7 @@ class StepColormap(ColorMap):
             caption=self.caption,
             text_color=self.text_color,
             max_labels=max_labels,
+            tick_locale=self.tick_locale,
         )
 
     def scale(
@@ -625,6 +670,7 @@ class StepColormap(ColorMap):
             caption=self.caption,
             text_color=self.text_color,
             max_labels=max_labels,
+            tick_locale=self.tick_locale,
         )
 
 

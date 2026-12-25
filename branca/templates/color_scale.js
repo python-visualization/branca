@@ -24,6 +24,16 @@
         .orient("top")
         .tickSize(1)
         .tickValues({{ this.tick_labels }});
+    {%- if this.tick_locale %}
+    {{this.get_name()}}.xAxis.tickFormat((function(formatter) {
+        return function(d) {
+            if (typeof d !== "number" || !isFinite(d)) {
+                return d === null || d === undefined ? "" : d;
+            }
+            return formatter.format(d);
+        };
+    })(new Intl.NumberFormat({{ this.tick_locale | tojson }})));
+    {%- endif %}
 
     {{this.get_name()}}.svg = d3.select(".legend.leaflet-control").append("svg")
         .attr("id", 'legend')
