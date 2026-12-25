@@ -42,33 +42,26 @@ def test_color_brewer_reverse():
     assert scheme[::-1] == scheme_r
 
 
-def test_color_brewer_extendability():
-    """
-    The non-qualitative schemes should be extendable.
+@pytest.mark.parametrize("name", core_schemes)
+@pytest.mark.parametrize("suffix", ["", "_r"])
+def test_color_brewer_extendability(name, suffix):
+    """Exercise native palettes and the limits of palette extension."""
+    sizes = sorted(
+        int(key.rsplit("_", 1)[1]) for key in schemes if key.startswith(f"{name}_")
+    )
+    code = name + suffix
+    for size in sizes:
+        assert len(ut.color_brewer(code, n=size)) == size
 
-    :see https://github.com/python-visualization/branca/issues/104
-    :see https://github.com/python-visualization/branca/issues/114
-
-    Moreover, the following error was not reported via issues:
-    * TypeError in the linear_gradient function when trying to extend any scheme.
-    Indeed, in color_brewer, the key searched in the scheme database was not found,
-    thus, it was passing `None` instead of a real scheme vector to linear_gradient.
-    """
-    for sname in core_schemes:
-        for n in range(color_brewer_minimum_n, color_brewer_maximum_n + 1):
-            try:
-                scheme = ut.color_brewer(sname, n=n)
-            except Exception as e:
-                if scheme_info[sname] == "Qualitative" and isinstance(e, ValueError):
-                    continue
-                raise
-
-            assert len(scheme) == n
-
-            # When we try to extend a scheme,
-            # the reverse is not always the exact reverse vector of the original one.
-            # Thus, we do not test this property!
-            _ = ut.color_brewer(sname + "_r", n=n)
+    # Some palettes (such as viridis) are interpolated at every size.
+    first_extension = max(sizes, default=color_brewer_minimum_n - 1) + 1
+    if scheme_info[name] == "Qualitative":
+        with pytest.raises(ValueError, match="Expanded color support is not available"):
+            ut.color_brewer(code, n=first_extension)
+    else:
+        # Interpolation builds the same intermediate gradient for every size.
+        for size in (first_extension, color_brewer_maximum_n):
+            assert len(ut.color_brewer(code, n=size)) == size
 
 
 def test_color_avoid_unexpected_error():
