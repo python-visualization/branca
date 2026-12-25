@@ -297,6 +297,8 @@ def write_png(
 
     array = np.atleast_3d(data)
     height, width, nblayers = array.shape
+    if height == 0 or width == 0:
+        raise ValueError("PNG width and height must be positive.")
 
     if nblayers not in [1, 3, 4]:
         raise ValueError("Data must be NxM (mono), " "NxMx3 (RGB), or NxMx4 (RGBA)")
