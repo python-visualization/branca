@@ -394,6 +394,8 @@ class Figure(Element):
     ) -> Union[dict, OrderedDict]:
         """Returns a dict representation of the object."""
         out = super().to_dict(depth=depth, **kwargs)
+        if depth == 0:
+            return out
         out["header"] = self.header.to_dict(depth=depth - 1, **kwargs)
         out["html"] = self.html.to_dict(depth=depth - 1, **kwargs)
         out["script"] = self.script.to_dict(depth=depth - 1, **kwargs)
