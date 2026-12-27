@@ -151,3 +151,30 @@ def test_max_labels_step(max_labels, expected):
     except AssertionError:  # rendering outside parent Figure raises error
         pass
     assert colorbar.tick_labels == expected
+
+
+@pytest.mark.parametrize("colormap_type", [cm.LinearColormap, cm.StepColormap])
+def test_legend_background_color(colormap_type):
+    from branca.element import Figure
+
+    colormap = colormap_type(["red", "blue"], background_color="white")
+    html = Figure().add_child(colormap).render()
+    assert '.style("background-color", "white")' in html
+    assert 'fill="white"' in colormap._repr_html_()
+    assert colormap.scale(2, 4).background_color == "white"
+
+
+def test_legend_background_survives_conversion():
+    linear = cm.LinearColormap(["red", "blue"], background_color="#eee")
+    step = linear.to_step(n=3)
+    assert step.background_color == "#eee"
+    assert step.to_linear().background_color == "#eee"
+
+
+def test_legend_background_defaults_to_transparent():
+    from branca.element import Figure
+
+    colormap = cm.LinearColormap(["red", "blue"])
+    html = Figure().add_child(colormap).render()
+    assert '.style("background-color"' not in html
+    assert "<rect" not in colormap._repr_html_()

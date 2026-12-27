@@ -9,6 +9,7 @@ Utility module for dealing with colormaps.
 import json
 import math
 import os
+from html import escape
 from typing import Dict, List, Optional, Sequence, Tuple, Union
 
 from jinja2 import Template
@@ -90,6 +91,8 @@ class ColorMap(MacroElement):
         A caption to draw with the colormap.
     text_color: str, default "black"
         The color for the text.
+    background_color: str, optional
+        Background color for the legend. By default the background is transparent.
     max_labels : int, default 10
         Maximum number of legend tick labels
     """
@@ -103,6 +106,7 @@ class ColorMap(MacroElement):
         caption: str = "",
         text_color: str = "black",
         max_labels: int = 10,
+        background_color: Optional[str] = None,
     ):
         super().__init__()
         self._name = "ColorMap"
@@ -113,6 +117,7 @@ class ColorMap(MacroElement):
         self.text_color = text_color
         self.index: List[float] = [vmin, vmax]
         self.max_labels = max_labels
+        self.background_color = background_color
         self.tick_labels: Optional[Sequence[Union[float, str]]] = None
 
         self.width = 450
@@ -197,6 +202,11 @@ class ColorMap(MacroElement):
 
         return (
             f'<svg height="40" width="{self.width}">'
+            + (
+                f'<rect width="100%" height="100%" fill="{escape(self.background_color)}" />'
+                if self.background_color is not None
+                else ""
+            )
             + "".join(
                 [
                     (
@@ -273,6 +283,8 @@ class LinearColormap(ColorMap):
         A caption to draw with the colormap.
     text_color: str, default "black"
         The color for the text.
+    background_color: str, optional
+        Background color for the legend. By default the background is transparent.
     max_labels : int, default 10
         Maximum number of legend tick labels
     tick_labels: list of floats, default None
@@ -288,6 +300,7 @@ class LinearColormap(ColorMap):
         text_color: str = "black",
         max_labels: int = 10,
         tick_labels: Optional[Sequence[float]] = None,
+        background_color: Optional[str] = None,
     ):
         super().__init__(
             vmin=vmin,
@@ -295,6 +308,7 @@ class LinearColormap(ColorMap):
             caption=caption,
             text_color=text_color,
             max_labels=max_labels,
+            background_color=background_color,
         )
         self.tick_labels: Optional[Sequence[float]] = tick_labels
 
@@ -463,6 +477,7 @@ class LinearColormap(ColorMap):
             caption=caption,
             text_color=text_color,
             max_labels=max_labels,
+            background_color=self.background_color,
             tick_labels=self.tick_labels,
         )
 
@@ -486,6 +501,7 @@ class LinearColormap(ColorMap):
             caption=self.caption,
             text_color=self.text_color,
             max_labels=max_labels,
+            background_color=self.background_color,
         )
 
 
@@ -519,6 +535,8 @@ class StepColormap(ColorMap):
         A caption to draw with the colormap.
     text_color: str, default "black"
         The color for the text.
+    background_color: str, optional
+        Background color for the legend. By default the background is transparent.
     max_labels : int, default 10
         Maximum number of legend tick labels
     tick_labels: list of floats, default None
@@ -535,6 +553,7 @@ class StepColormap(ColorMap):
         text_color: str = "black",
         max_labels: int = 10,
         tick_labels: Optional[Sequence[float]] = None,
+        background_color: Optional[str] = None,
     ):
         super().__init__(
             vmin=vmin,
@@ -542,6 +561,7 @@ class StepColormap(ColorMap):
             caption=caption,
             text_color=text_color,
             max_labels=max_labels,
+            background_color=background_color,
         )
         self.tick_labels = tick_labels
 
@@ -603,6 +623,7 @@ class StepColormap(ColorMap):
             caption=self.caption,
             text_color=self.text_color,
             max_labels=max_labels,
+            background_color=self.background_color,
         )
 
     def scale(
@@ -625,6 +646,7 @@ class StepColormap(ColorMap):
             caption=self.caption,
             text_color=self.text_color,
             max_labels=max_labels,
+            background_color=self.background_color,
         )
 
 
