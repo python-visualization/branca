@@ -151,3 +151,20 @@ def test_max_labels_step(max_labels, expected):
     except AssertionError:  # rendering outside parent Figure raises error
         pass
     assert colorbar.tick_labels == expected
+
+
+@pytest.mark.parametrize(
+    "colormap_class,colors",
+    [(cm.LinearColormap, ["red", "green"]), (cm.StepColormap, ["red"])],
+)
+def test_index_sets_the_value_range(colormap_class, colors):
+    colormap = colormap_class(colors, index=[10, 20])
+    assert (colormap.vmin, colormap.vmax) == (10.0, 20.0)
+
+    explicit = colormap_class(colors, index=[10, 20], vmin=0, vmax=30)
+    assert (explicit.vmin, explicit.vmax) == (0, 30)
+
+
+def test_to_step_of_an_indexed_colormap_keeps_both_ends():
+    step = cm.LinearColormap(["red", "green"], index=[10, 20]).to_step(n=2)
+    assert step(10) != step(20)
