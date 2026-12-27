@@ -29,6 +29,9 @@
         .attr("id", 'legend')
         .attr("width", {{ this.width }})
         .attr("height", {{ this.height }});
+    {% if this.background_color is not none %}
+    {{this.get_name()}}.svg.style("background-color", {{ this.background_color|tojson }});
+    {% endif %}
 
     {{this.get_name()}}.g = {{this.get_name()}}.svg.append("g")
         .attr("class", "key")
