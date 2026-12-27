@@ -243,6 +243,19 @@ class ColorMap(MacroElement):
         )
 
 
+def _value_range(
+    index: Optional[Sequence[float]],
+    vmin: Optional[float],
+    vmax: Optional[float],
+) -> Tuple[float, float]:
+    """The bounds of a colormap: those given, else the ends of the index, else 0 and 1."""
+    if vmin is None:
+        vmin = 0.0 if index is None else float(index[0])
+    if vmax is None:
+        vmax = 1.0 if index is None else float(index[-1])
+    return vmin, vmax
+
+
 class LinearColormap(ColorMap):
     """Creates a ColorMap based on linear interpolation of a set of colors
     over a given index.
@@ -263,10 +276,10 @@ class LinearColormap(ColorMap):
         The values corresponding to each color.
         It has to be sorted, and have the same length as `colors`.
         If None, a regular grid between `vmin` and `vmax` is created.
-    vmin : float, default 0.
+    vmin : float, default `index[0]`, or 0. without an index
         The minimal value for the colormap.
         Values lower than `vmin` will be bound directly to `colors[0]`.
-    vmax : float, default 1.
+    vmax : float, default `index[-1]`, or 1. without an index
         The maximal value for the colormap.
         Values higher than `vmax` will be bound directly to `colors[-1]`.
     caption: str
@@ -282,13 +295,14 @@ class LinearColormap(ColorMap):
         self,
         colors: Sequence[TypeAnyColorType],
         index: Optional[Sequence[float]] = None,
-        vmin: float = 0.0,
-        vmax: float = 1.0,
+        vmin: Optional[float] = None,
+        vmax: Optional[float] = None,
         caption: str = "",
         text_color: str = "black",
         max_labels: int = 10,
         tick_labels: Optional[Sequence[float]] = None,
     ):
+        vmin, vmax = _value_range(index, vmin, vmax)
         super().__init__(
             vmin=vmin,
             vmax=vmax,
@@ -509,10 +523,10 @@ class StepColormap(ColorMap):
         the upper value is exclusive.
         It has to be sorted, and have the same length as `colors`.
         If None, a regular grid between `vmin` and `vmax` is created.
-    vmin : float, default 0.
+    vmin : float, default `index[0]`, or 0. without an index
         The minimal value for the colormap.
         Values lower than `vmin` will be bound directly to `colors[0]`.
-    vmax : float, default 1.
+    vmax : float, default `index[-1]`, or 1. without an index
         The maximal value for the colormap.
         Values higher than `vmax` will be bound directly to `colors[-1]`.
     caption: str
@@ -529,13 +543,14 @@ class StepColormap(ColorMap):
         self,
         colors: Sequence[TypeAnyColorType],
         index: Optional[Sequence[float]] = None,
-        vmin: float = 0.0,
-        vmax: float = 1.0,
+        vmin: Optional[float] = None,
+        vmax: Optional[float] = None,
         caption: str = "",
         text_color: str = "black",
         max_labels: int = 10,
         tick_labels: Optional[Sequence[float]] = None,
     ):
+        vmin, vmax = _value_range(index, vmin, vmax)
         super().__init__(
             vmin=vmin,
             vmax=vmax,
