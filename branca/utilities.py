@@ -9,6 +9,7 @@ Utility module for Folium helper functions.
 import base64
 import json
 import math
+import mimetypes
 import os
 import re
 import struct
@@ -226,13 +227,14 @@ def image_to_url(
     """
     if hasattr(image, "read"):
         # We got an image file.
-        if hasattr(image, "name"):
-            # We try to get the image format from the file name.
-            fileformat = image.name.lower().split(".")[-1]
-        else:
-            fileformat = "png"
-        url = "data:image/{};base64,{}".format(
-            fileformat,
+        name = getattr(image, "name", None)
+        media_type = None
+        if isinstance(name, (str, os.PathLike)):
+            media_type, _ = mimetypes.guess_type(os.fspath(name))
+        if not media_type or not media_type.startswith("image/"):
+            media_type = "image/png"
+        url = "data:{};base64,{}".format(
+            media_type,
             base64.b64encode(image.read()).decode("utf-8"),
         )
     elif (not (isinstance(image, str) or isinstance(image, bytes))) and hasattr(
