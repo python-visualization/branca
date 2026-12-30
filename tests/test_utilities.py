@@ -169,3 +169,19 @@ def test_write_png_rgb():
     ]
     png = b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x04\x00\x00\x00\x02\x08\x06\x00\x00\x00\x7f\xa8}c\x00\x00\x00-IDATx\xda\x01"\x00\xdd\xff\x00\xff\xa7G\xffp\xff+\xff\x9e\x1cH\xff9\x90$\xff\x00\x93\xe9\xb8\xff\x0cz\xe2\xff\xc6\xca\xff\xff\xd4W\xd0\xffYw\x15\x95\xcf\xb9@D\x00\x00\x00\x00IEND\xaeB`\x82'  # noqa E501
     assert ut.write_png(image_rgb) == png
+
+
+@pytest.mark.parametrize(
+    ("filename", "media_type"),
+    [
+        ("photo.JPG", "image/jpeg"),
+        ("marker.svg", "image/svg+xml"),
+        ("overlay.png", "image/png"),
+        ("overlay", "image/png"),
+    ],
+)
+def test_image_to_url_file_media_type(tmp_path, filename, media_type):
+    image = tmp_path / filename
+    image.write_bytes(b"abc")
+    with image.open("rb") as stream:
+        assert ut.image_to_url(stream) == f"data:{media_type};base64,YWJj"
