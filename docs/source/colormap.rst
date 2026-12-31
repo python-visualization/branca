@@ -67,9 +67,7 @@ and label budget, even if the original scale has already been drawn.
 
 .. code-block:: python
 
-    continuous = LinearColormap(
-        ["blue", "white", "red"], vmin=-10, vmax=10
-    )
+    continuous = LinearColormap(["blue", "white", "red"], vmin=-10, vmax=10)
     first = Figure()
     continuous.add_to(first)
     first.render()
