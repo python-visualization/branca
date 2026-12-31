@@ -9,7 +9,7 @@ Utility module for dealing with colormaps.
 import json
 import math
 import os
-from typing import Dict, List, Optional, Sequence, Tuple, Union
+from typing import Dict, List, Optional, Sequence, Tuple, Union, cast
 
 from jinja2 import Template
 
@@ -114,9 +114,18 @@ class ColorMap(MacroElement):
         self.index: List[float] = [vmin, vmax]
         self.max_labels = max_labels
         self.tick_labels: Optional[Sequence[Union[float, str]]] = None
+        self._generated_ticks: Optional[Sequence[Union[float, str]]] = None
 
         self.width = 450
         self.height = 40
+
+    def _explicit_ticks(self) -> Optional[Sequence[float]]:
+        # A rendered legend exposes its generated ticks through tick_labels.
+        # Only a user-supplied sequence should survive a change of bins.
+        # Compare by identity so an equal replacement still counts as explicit.
+        if self.tick_labels is None or self.tick_labels is self._generated_ticks:
+            return None
+        return cast(Sequence[float], self.tick_labels)
 
     def render(self, **kwargs):
         """Renders the HTML representation of the element."""
@@ -128,8 +137,9 @@ class ColorMap(MacroElement):
         # sanitize possible numpy floats to native python floats
         self.index = [float(i) for i in self.index]
 
-        if self.tick_labels is None:
-            self.tick_labels = legend_scaler(self.index, self.max_labels)
+        if self.tick_labels is None or self.tick_labels is self._generated_ticks:
+            self._generated_ticks = legend_scaler(self.index, self.max_labels)
+            self.tick_labels = self._generated_ticks
 
         super().render(**kwargs)
 
@@ -463,7 +473,7 @@ class LinearColormap(ColorMap):
             caption=caption,
             text_color=text_color,
             max_labels=max_labels,
-            tick_labels=self.tick_labels,
+            tick_labels=self._explicit_ticks(),
         )
 
     def scale(
@@ -603,6 +613,7 @@ class StepColormap(ColorMap):
             caption=self.caption,
             text_color=self.text_color,
             max_labels=max_labels,
+            tick_labels=self._explicit_ticks(),
         )
 
     def scale(
