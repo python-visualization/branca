@@ -3,9 +3,21 @@ Folium Colormap Module
 ----------------------
 """
 
+import json
+
 import pytest
 
 import branca.colormap as cm
+from branca.element import Figure
+
+
+@pytest.mark.parametrize("colormap", [cm.LinearColormap, cm.StepColormap])
+@pytest.mark.parametrize("ticks", [(0, 0.5, 1), range(2), ()])
+def test_tick_labels_render_as_array(colormap, ticks):
+    figure = Figure()
+    colormap(["red", "blue"], tick_labels=ticks).add_to(figure)
+    script = figure.render()
+    assert f".tickValues({json.dumps(list(ticks))})" in script
 
 
 def test_simple_step():
