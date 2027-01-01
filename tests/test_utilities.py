@@ -42,6 +42,10 @@ def test_color_brewer_reverse():
     assert scheme[::-1] == scheme_r
 
 
+def test_linear_gradient_single_color():
+    assert ut.linear_gradient(["#ABCDEF"], 3) == ["#abcdef"] * 3
+
+
 def test_color_brewer_extendability():
     """
     The non-qualitative schemes should be extendable.
