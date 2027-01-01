@@ -66,6 +66,8 @@ def linear_gradient(hexList: List[str], nColors: int) -> List[str]:
     nColors where the colors are linearly interpolated between the
     (r, g, b) tuples that are given.
     """
+    if len(hexList) == 1:
+        return [hexList[0].lower()] * nColors
 
     def _scale(start, finish, length, i):
         """
